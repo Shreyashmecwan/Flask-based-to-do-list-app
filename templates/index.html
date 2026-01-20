@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{url_for('static', filename='style.css')}}">
+    <title>TO-DO-LIST</title>
+</head>
+<body>
+  <main class="container" role="main">
+    <h1>Simple To - Do - List</h1>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">
+          <ul>
+            {% for msg in messages %}
+              <li>{{ msg }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="form">
+      <form action="/add" method="post" aria-label="Add new task">
+        <input class="inp" type="text" name="task_name" id="task_name" placeholder="What do you want to do?" aria-label="Task name" required>
+        <button type="submit">Add</button>
+        {# If you're using Flask-WTF, include CSRF token here: {{ form.csrf_token }} #}
+      </form>
+    </div>
+
+    {% if tasks %}
+      <ul class="tasks" aria-live="polite">
+        {% for task in tasks %}
+          <li>
+            <span class="task-name">{{ task.task_name }}</span>
+            <span class="task-status">{{ task.status }}</span>
+            <a href="/complete/{{ task.id }}" class="complete">Complete</a>
+            <a href="/delete/{{ task.id }}" class="delete">Delete</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <h2>No tasks added yet.</h2>
+    {% endif %}
+  </main>
+</body>
+</html>
