@@ -8,7 +8,43 @@
 </head>
 <body>
   <main class="container" role="main">
-    <h1>Simple To - Do - List</h1>
+
+<aside class="history-sidebar">
+
+    <div class="sidebar-header">
+        <div class="header-icon">✓</div>
+        <div>
+            <h2>Task History</h2>
+            <p>Your completed tasks</p>
+        </div>
+    </div>
+
+  
+      {% for task in task_history %}
+        <div class="task-item">
+            <div class="task-check">✓</div>
+            <div class="task-details">
+                <h4>{{ task.task_name }}</h4>
+                <span>{{ task.status }}</span>
+                <span>{{ task.date }}</span>
+            </div>
+          </div>
+      {% endfor %}
+
+
+    </div>
+
+    <div class="sidebar-footer">
+        <form action="/clear_history" method="post" aria-label="Clear task history">
+            <button  class="clear-history">
+                <span>♲</span> Clear History
+            </button>
+        </form>
+    </div>
+
+</aside>
+  <div>
+    <h1>To - Do - List</h1>
 
     {% with messages = get_flashed_messages() %}
       {% if messages %}
@@ -21,7 +57,8 @@
         </div>
       {% endif %}
     {% endwith %}
-
+    
+       
     <div class="form">
       <form action="/add" method="post" aria-label="Add new task">
         <input class="inp" type="text" name="task_name" id="task_name" placeholder="What do you want to do?" aria-label="Task name" required>
@@ -45,5 +82,6 @@
       <h2>No tasks added yet.</h2>
     {% endif %}
   </main>
+</div>
 </body>
 </html>
