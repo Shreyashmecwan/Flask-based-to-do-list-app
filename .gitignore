@@ -213,12 +213,7 @@ tempCodeRunnerFile.py
 
 # PyPI configuration file
 .pypirc
-/__pycache__/
-/instance/
-/migrations/
-/build/
-/dist/
-/TO_DO_LIST_APP.spec/
+
 # Marimo
 marimo/_static/
 marimo/_lsp/
