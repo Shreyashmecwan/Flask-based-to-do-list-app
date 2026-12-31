@@ -2,3 +2,5 @@ flask
 sqlalchemy
 pyintstaller
 flask-migrate
+pywebview 
+pyinstaller
