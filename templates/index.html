@@ -14,7 +14,7 @@
     <div class="sidebar-header">
         <div class="header-icon">✓</div>
         <div>
-            <h2>Task History</h2>
+            <h2 class="task-history-title" >Task History</h2>
             <p>Your completed tasks</p>
         </div>
     </div>
@@ -25,8 +25,9 @@
             <div class="task-check">✓</div>
             <div class="task-details">
                 <h4>{{ task.task_name }}</h4>
-                <span>{{ task.status }}</span>
-                <span>{{ task.date }}</span>
+                <span>Status: {{ task.status }}</span>
+                <p>Date: {{ task.date.strftime('%d-%m-%Y') }}</p>
+                <p>Time:{{ task.date.strftime('%I:%M %p') }} {{ task.time_of_day }}</p>
             </div>
           </div>
       {% endfor %}
@@ -61,26 +62,63 @@
        
     <div class="form">
       <form action="/add" method="post" aria-label="Add new task">
-        <input class="inp" type="text" name="task_name" id="task_name" placeholder="What do you want to do?" aria-label="Task name" required>
+        <input class="inp" type="text" name="task_name" id="task_name" placeholder="What do you want to do Today?" aria-label="Task name" required>
+        <select name="time_of_day" id="time_of_day" aria-label="Time of day" style="border: none" >
+          <option>Morning</option>
+          <option>Afternoon</option>
+          <option>Evening</option>
+        </select>
         <button type="submit">Add</button>
         {# If you're using Flask-WTF, include CSRF token here: {{ form.csrf_token }} #}
       </form>
     </div>
 
-    {% if tasks %}
-      <ul class="tasks" aria-live="polite">
-        {% for task in tasks %}
-          <li>
-            <span class="task-name">{{ task.task_name }}</span>
-            <span class="task-status">{{ task.status }}</span>
-            <a href="/complete/{{ task.id }}" class="complete">Complete</a>
-            <a href="/delete/{{ task.id }}" class="delete">Delete</a>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <h2>No tasks added yet.</h2>
-    {% endif %}
+    {% for time, tasks in time_groups.items() %}
+
+    <div class="time-group">
+
+        <h2>{{ time }}</h2>
+
+        {% if tasks %}
+
+            <ul class="tasks">
+
+                {% for task in tasks %}
+
+                    <li>
+                        <span class="task-name">
+                            {{ task.task_name }}
+                        </span>
+
+                        <span class="task-status">
+                            {{ task.status }}
+                        </span>
+
+                        <a href="/complete/{{ task.id }}"
+                           class="complete">
+                            Complete
+                        </a>
+
+                        <a href="/delete/{{ task.id }}"
+                           class="delete">
+                            Delete
+                        </a>
+          
+                      </li>
+
+                {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <p>No tasks for {{ time.lower() }}.</p>
+
+        {% endif %}
+
+    </div>
+
+{% endfor %}
   </main>
 </div>
 </body>

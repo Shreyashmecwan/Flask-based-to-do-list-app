@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 
 from flask import Flask, render_template, url_for, request, redirect
-from flask_migrate import Migrate, migrate
+from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
@@ -42,6 +42,7 @@ class Task(db.Model):
     task_name = db.Column(db.String(100), nullable=False)
     status = db.Column(db.String(100), nullable=False)
     date = db.Column(db.DateTime, nullable=False, default=db.func.current_timestamp())
+    time_of_day = db.Column(db.String(50), nullable=False, default="Morning",server_default="Morning")  
 
 
 class TaskHistory(db.Model):
@@ -49,6 +50,7 @@ class TaskHistory(db.Model):
     task_name = db.Column(db.String(100), nullable=False)
     status = db.Column(db.String(100), nullable=False)
     date = db.Column(db.DateTime, nullable=False, default=db.func.current_timestamp())
+    time_of_day = db.Column(db.String(50), nullable=False, default="Morning", server_default="Morning")
 
 # Initialize database
 with app.app_context():
@@ -62,7 +64,16 @@ def home():
     task_history = TaskHistory.query.order_by(
     TaskHistory.date.desc()
 ).all()
-    return render_template("index.html", tasks=tasks, task_history=task_history)
+    time_groups = {
+        "Morning": [],
+        "Afternoon": [],
+        "Evening": []
+    }
+
+    for task in tasks:
+        if task.time_of_day in time_groups:
+            time_groups[task.time_of_day].append(task)
+    return render_template("index.html", task_history=task_history, time_groups=time_groups)
 
 
 # Add task
@@ -74,7 +85,8 @@ def add():
         new_task = Task(
             task_name=task,
             status="pending",
-            date=datetime.now()
+            date=datetime.now(),
+            time_of_day=request.form.get("time_of_day", "Morning")
         )
         db.session.add(new_task)
         db.session.commit()
@@ -103,7 +115,8 @@ def complete(id):
         completed = TaskHistory(
             task_name=task.task_name,
             status="completed",
-            date=task.date
+            date=datetime.now(),
+            time_of_day=task.time_of_day
         )
         db.session.add(completed)
         db.session.delete(task)
